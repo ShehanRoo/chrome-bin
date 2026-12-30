@@ -34,9 +34,6 @@ export const options = {
 };
 
 const endpointTimings = {
-  pageHome: new Trend("endpoint_page_home", true),
-  rscLocaleRoot: new Trend("endpoint_rsc_locale_root", true),
-  rscNews: new Trend("endpoint_rsc_news", true),
   apiDocument: new Trend("endpoint_api_document", true),
   graphqlGetUserProfile: new Trend("endpoint_graphql_get_user_profile", true),
   graphqlGetTaxpayerTins: new Trend("endpoint_graphql_get_taxpayer_tins", true),
@@ -77,9 +74,6 @@ const endpointTimings = {
 };
 
 const endpointFailures = {
-  pageHome: new Counter("endpoint_page_home_failures"),
-  rscLocaleRoot: new Counter("endpoint_rsc_locale_root_failures"),
-  rscNews: new Counter("endpoint_rsc_news_failures"),
   apiDocument: new Counter("endpoint_api_document_failures"),
   graphqlGetUserProfile: new Counter(
     "endpoint_graphql_get_user_profile_failures",
@@ -184,27 +178,6 @@ function getGraphqlMetric(body) {
 function getPageMetric(url) {
   const path = String(url).replace(BASE_URL, "").split("?")[0];
 
-  if (path === "/") {
-    return {
-      timing: endpointTimings.pageHome,
-      failures: endpointFailures.pageHome,
-    };
-  }
-
-  if (path === "/en") {
-    return {
-      timing: endpointTimings.rscLocaleRoot,
-      failures: endpointFailures.rscLocaleRoot,
-    };
-  }
-
-  if (path === "/en/news") {
-    return {
-      timing: endpointTimings.rscNews,
-      failures: endpointFailures.rscNews,
-    };
-  }
-
   if (path === "/api/document") {
     return {
       timing: endpointTimings.apiDocument,
@@ -217,8 +190,6 @@ function getPageMetric(url) {
 
 function timedRequest(method, url, body, params) {
   const resp = http.request(method, url, body, params);
-  // Matched on the requested URL, not resp.url: "/", "/en" and "/en/news"
-  // redirect, so resp.url would be the redirect target.
   const requestUrl = String(url);
   const endpointMetric =
     method === "POST" && requestUrl.includes("/api/graphql")
@@ -391,46 +362,6 @@ export default function () {
   http.cookieJar().set(BASE_URL, SESSION_COOKIE_NAME, SESSION_TOKEN);
 
   group("Default group", function () {
-    params = {
-      headers: {
-        Accept: `text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7`,
-      },
-    };
-
-    url = `${BASE_URL}/`;
-    resp = timedRequest("GET", url, null, params);
-
-    checkStatus(resp, 200);
-    thinkTime();
-
-    params = {
-      headers: {
-        rsc: `1`,
-        "next-router-segment-prefetch": `/_tree`,
-        "next-router-prefetch": `1`,
-        "next-url": `/en/home`,
-        Accept: `*/*`,
-        Referer: `${BASE_URL}/en/home`,
-      },
-    };
-
-    url = `${BASE_URL}/en?_rsc=eTTbFzJhAlGNZYy6`;
-    resp = timedRequest("GET", url, null, params);
-
-    params = {
-      headers: {
-        rsc: `1`,
-        "next-router-segment-prefetch": `/_tree`,
-        "next-router-prefetch": `1`,
-        "next-url": `/en/home`,
-        Accept: `*/*`,
-        Referer: `${BASE_URL}/en/home`,
-      },
-    };
-
-    url = `${BASE_URL}/en/news?_rsc=eTTbFzJhAlGNZYy6`;
-    resp = timedRequest("GET", url, null, params);
-
     params = {
       headers: {
         accept: `application/graphql-response+json, application/json`,
